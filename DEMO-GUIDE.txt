@@ -4,9 +4,10 @@ CLEVERTAP C4S INTEGRATION AUDIT — DEMO & HOW-IT-WORKS GUIDE (Android)
 1. WHAT IT IS
 -------------
 A web app that audits a customer's CleverTap Android integration against the C4S checklist
-(30 items) and says, per item: Pass / Fail / Warning / Manual / N/A, with evidence and the fix.
+(31 items) and says, per item: Pass / Fail / Warning / Manual / N/A, with evidence and the fix.
 Works for any Android build: native (Java/Kotlin), Flutter, React Native, Cordova/Ionic,
-Unity and .NET MAUI/Xamarin. iOS and Web are planned later.
+Unity and .NET MAUI/Xamarin. iOS (32 items) and Web (12 items) audits are also live; this
+guide covers Android. See the Confluence user guide for all three platforms.
 
 It judges ONLY THE BUILD BEING TESTED — never old data on the customer's dashboard (that can come
 from older builds or other apps). Each item is decided from:
@@ -50,10 +51,13 @@ f) Re-run anytime: results only go up when new proof arrives; a re-test that gen
 4. LOGIN & ACCESS
 -----------------
 - Sign in with Google, or "Email me a link" (magic link). No passwords.
-- CleverTap staff = verified email on the staff domain (clevertap.com): can see ALL audits.
-- Customers see only the audits they created.
-- Signed-out visitors are redirected to /login (except /login, /checklist, /faq and the
-  helper file download).
+- Everyone (staff and customers) sees only the audits they created.
+- CleverTap staff = verified email on the staff domain (clevertap.com): no limit on how many
+  audits they create (others: 20 per hour).
+- Admins = emails listed in ADMIN_EMAILS: can open any audit by link and see /admin
+  (usage analytics).
+- Signed-out visitors are redirected to /login (except /login, /auth/callback, /checklist,
+  /faq, /privacy and the three helper file downloads: Android, iOS and website).
 
 
 5. SECURITY & PRIVACY (good demo talking points)
@@ -238,7 +242,7 @@ Dashboard setup that helps checks pass:
 
 12. DEMO SCRIPT (10 minutes)
 ----------------------------
-1. Login with Google (show: staff sees all audits, customers only theirs).
+1. Login with Google (show: each user sees only their own audits; admins also get /admin).
 2. New audit → upload the release APK → point out "scanned in your browser, file not stored".
 3. Report: score, Must fix vs Should check, open one item → evidence, Android limits, fix.
 4. Live device: connect over USB (or Wi-Fi helper — one pasted command).
@@ -253,7 +257,8 @@ Dashboard setup that helps checks pass:
 -----------------------------------
 - Helper "Cannot find module" → run the command from the folder where the file was downloaded
   (the one-line command downloads + runs in the current folder).
-- Helper download saved HTML / "Unexpected token <" → old site version; fixed (file is public now).
+- Helper download saved HTML / "Unexpected token <" → old site version; fixed (the Android,
+  iOS and website helper files are all public now).
 - "Phone is being used by another ADB program" → close Android Studio / scrcpy, run adb kill-server.
 - No CleverTap logs → build has debug level off (page shows the exact line to add).
 - Phone hides logs (vivo/Oppo/Huawei) → handled automatically; Huawei shows a dialer-code fix.
@@ -268,8 +273,9 @@ Dashboard setup that helps checks pass:
 14. SETUP / DEPLOY (for whoever hosts it)
 -----------------------------------------
 Env vars (.env.local locally, Vercel project settings in production):
-  NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY,
-  CRON_SECRET, STAFF_EMAIL_DOMAINS (e.g. clevertap.com)
+  SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_SECRET_KEY, CRON_SECRET, STAFF_EMAIL_DOMAINS (e.g. clevertap.com),
+  ADMIN_EMAILS (who can see /admin). Template: .env.example
 Supabase: tables audits / audit_results / audit_activity (migrations already applied);
   Auth → enable Google + email magic link; add the site URL to redirect URLs.
 Vercel: deploy the repo; cron /api/cron/cleanup runs daily at 03:00.

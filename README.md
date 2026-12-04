@@ -9,6 +9,8 @@ Self-service audit of a CleverTap integration against the C4S checklist. **Andro
    - `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only)
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (used for direct-to-storage uploads)
    - `CRON_SECRET` (any random string; protects `/api/cron/cleanup`)
+   - `STAFF_EMAIL_DOMAINS` (default `clevertap.com`; staff have no audit-creation limit)
+   - `ADMIN_EMAILS` (comma-separated; admins can open any audit and see `/admin`)
 3. `npm run dev`
 
 The database schema (`audits`, `audit_results`, `audit_activity`, private bucket `audit-uploads`) is already applied to the Supabase project. RLS is on with no policies, so only server routes using the secret key can touch it.
@@ -28,7 +30,7 @@ POST /api/audits ─────────────────────
 Private scan:  Web Worker analyses APK
                POST /api/audits/:id/scan ▶ validate report, run rule engine ────▶ audit_results
 Upload scan:   PUT signed URL ──────────────────────────────────────────────────▶ storage (private)
-               POST /api/audits/:id/analyze ▶ download → analyse → delete file
+(backend only) POST /api/audits/:id/analyze ▶ download → analyse → delete file
 POST /api/audits/:id/verify {passcode} ─▶ CleverTap API sampling (passcode in memory only)
 Report page: tick items (PATCH …/items/:itemId), test push + confirm
 ```
@@ -40,6 +42,8 @@ Report page: tick items (PATCH …/items/:itemId), test push + confirm
 | Rule engine | `lib/engine/android.ts` | Pure function (scan + API findings) → one verdict per checklist item, with evidence and fix. Never fails an item on API silence. |
 | Persistence | `lib/server` | Supabase repository; results are re-derived on each change, and manual ticks are kept as overrides. |
 
+The New audit page only offers the private (in-browser) scan. The upload scan (Android only, bucket `audit-uploads`) still works in the backend but is not shown in the UI; the daily cron removes any upload older than 1 hour.
+
 Signatures (class names, method names, version markers) live in `lib/analyzer/android/signatures.ts`. Update them there when the SDK changes.
 
 ## Live-device testing (report page → "Live device testing")
@@ -48,7 +52,10 @@ Signatures (class names, method names, version markers) live in `lib/analyzer/an
 | --- | --- | --- |
 | USB in the browser | Chrome/Edge on a computer, USB debugging on | App state (foreground/background/killed) set via ADB, push sent, delivery read from the notification shade; channels, permission, installed version, CleverTap logs, deep links |
 | Wi-Fi or USB via helper | Node 18+, Android platform-tools, `node ct-device-bridge.mjs` (download from the page) | Same as USB; Wi-Fi uses Android 11+ Wireless debugging (pair + connect from the page) |
-| No cable | Test identity only | You set the app state; we send the push and confirm via the test user's "Notification Viewed" in CleverTap |
+
+The "No cable" mode (push confirmed through the test user's "Notification Viewed", `POST /api/audits/:id/test-push/confirm`) still exists in the backend but is not shown in the current UI.
+
+iOS uses its own helper, `public/ct-ios-bridge.mjs` (port 47812): a real iPhone over cable or Wi-Fi, or the Xcode Simulator. It needs Node.js, plus Xcode on a Mac or Apple Devices / iTunes and pymobiledevice3 on Windows. All three helpers (`ct-device-bridge.mjs`, `ct-ios-bridge.mjs`, `ct-web-bridge.mjs`) are served without sign-in (`proxy.ts`) so the one-line `curl` / `irm` commands work from a terminal.
 
 Dev checks:
 

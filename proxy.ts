@@ -40,7 +40,8 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // everything except static assets, the cron endpoint (it uses CRON_SECRET)
-    // and the device helper, which is downloaded from a terminal with no session
-    "/((?!_next/static|_next/image|favicon.ico|api/cron|ct-device-bridge\\.mjs|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    // and the local helpers (Android, iOS, website), which are downloaded from a
+    // terminal with no session
+    "/((?!_next/static|_next/image|favicon.ico|api/cron|ct-(?:device|ios|web)-bridge\\.mjs|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
   ],
 };

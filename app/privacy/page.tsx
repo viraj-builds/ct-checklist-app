@@ -39,7 +39,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
     title: "Keeping and deleting",
     points: [
       "Results stay with the audit until you delete it (Delete on the report). Deleting removes the results and anything stored with it.",
-      "Only you and CleverTap staff can open your audits.",
+      "Only you and the tool's admins can open your audits.",
     ],
   },
 ];

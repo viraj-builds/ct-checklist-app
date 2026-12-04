@@ -112,7 +112,7 @@ function Login() {
               {state === "sending" ? "Sending…" : "Email me a sign-in link"}
             </Button>
             <p className="text-[13px] text-muted">
-              CleverTap engineers see every audit. Customers only see the audits they create.
+              You only see the audits you create.
             </p>
           </form>
         )}
